@@ -81,7 +81,7 @@ document.getElementById("edit").href=`https://github.com/fitnessmizfit0005-sketc
 fetch(`data/${encodeURIComponent(w)}.json`,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
   try{data=JSON.parse(t)}catch(err){throw "parse"}
   document.getElementById("h").textContent=data.label;
-  document.getElementById("lead").textContent=`${data.items.length}개 · 1일 1릴스`;
+  document.getElementById("lead").textContent=data.lead?`${data.items.length}개 · ${data.lead}`:`${data.items.length}개 · 1일 1릴스`;
   document.title=`스뷰 릴스 ${data.week}`;render();
 }).catch(err=>{document.getElementById("list").innerHTML=`<div class="err">${err==="parse"?"데이터 파일 문법이 깨졌어요. 방금 고친 줄에서 쉼표(,)나 따옴표(\")가 빠졌는지 확인해 주세요.":"이 주차 데이터를 찾지 못했어요."}</div>`});
 </script>

@@ -23,3 +23,9 @@
 - `docs/blanket-moon/index.html` — 23편 업로드 관리 목록 (공개일·테마·곡·자연음·진행 상태)
 - `docs/blanket-moon/<YYMMDD>.html` — 편별 업로드 패키지 (썸네일 요청문·태그·고정 댓글·6개 언어 제목/설명, 복사 버튼)
 - 공개 URL: https://fitnessmizfit0005-sketch.github.io/naver-blog-daily/blanket-moon/
+
+## 상단 메뉴 (hubnav)
+
+- 메뉴 목록은 `tools/hubnav_menu.json` 한 곳에서 관리. 메뉴를 추가·변경할 때 이 파일만 고친다.
+- 배포 때 `tools/hubnav.py`가 docs 아래 모든 페이지의 메뉴를 목록대로 다시 만든다 → 생성기가 예전 메뉴로 만든 새 원고 페이지도 자동으로 최신 메뉴가 됨.
+- `docs/hubnav.js` — 같은 목록으로 자동 생성. 당근 소식·쇼핑쇼츠 저장소 페이지가 이 파일을 불러서 메뉴를 맞춘다.

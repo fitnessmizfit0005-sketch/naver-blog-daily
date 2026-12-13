@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: GPT 번들 2개로 나누기 (블로그 3개씩)
         run: python3 tools/split_gpt_bundle.py docs
+      - name: 상단 메뉴 통일 (tools/hubnav_menu.json 기준)
+        run: python3 tools/hubnav.py docs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

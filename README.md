@@ -29,7 +29,7 @@
 - `docs/ssamzie/`, `docs/jp-senior/` — 채널별 목록(`index.html`)과 편별 업로드 패키지(`<코드>.html`, 복사 버튼)
 - 원본은 `docs/<채널>/data/<코드>.json`. 새 편은 이 파일 하나를 추가하고(형식은 `docs/ssamzie/data/SZ261223-01.json` 참고) `python tools/channel_pack.py && python tools/hubnav.py docs` 실행 후 해당 채널 폴더를 커밋·푸시.
 - 진행 상태는 json의 `done` 목록(대본·음성·이미지·편집·썸네일·내보내기·업로드)을 고친다.
-- 공개 사이트이므로 대본 전문, 반전, 계정 정보는 올리지 않는다.
+- 공개 사이트이므로 대본 전문, 반전, 계정 정보는 올리지 않는다. 단, 일본시니어는 운영자 요청으로 대본 전문을 `script` 항목에 넣어 올린다(2026-12-24).
 - 공개 URL: https://fitnessmizfit0005-sketch.github.io/naver-blog-daily/ssamzie/ , https://fitnessmizfit0005-sketch.github.io/naver-blog-daily/jp-senior/
 
 ## 상단 메뉴 (hubnav)

@@ -6,7 +6,7 @@
 
 사용: python tools/channel_pack.py   (이어서 python tools/hubnav.py docs)
 새 편을 올릴 때는 <코드>.json 하나만 추가하고 위 명령을 실행한 뒤 docs 폴더를 커밋한다.
-공개 사이트이므로 대본, 반전, 계정 정보는 넣지 않는다.
+공개 사이트이므로 계정 정보는 넣지 않는다. 대본 전문은 운영자가 원한 일본시니어만 script로 넣는다.
 """
 import datetime, html, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,7 +24,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:14px 0 20px}d
 .c{background:#fff;border:1px solid #dedbd3;border-radius:10px;padding:16px 18px;margin:0 0 14px}.c header{display:flex;justify-content:space-between;align-items:center;gap:12px}h3{margin:0;font-size:18px}.n{margin:2px 0 0;font-size:14px;color:#5d5a54}
 pre{margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.cp{flex:none;min-width:112px;border:0;border-radius:8px;background:#8d2a24;color:#fff;font:inherit;font-weight:700;padding:9px 16px;cursor:pointer}.cp:hover{background:#73201b}.cp.ok{background:#23693f}
 button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e0a72e;outline-offset:2px}details{margin:0 0 14px}summary{cursor:pointer;padding:8px 2px;font-weight:700}
-label{display:flex;gap:10px;padding:7px 0;cursor:pointer}input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:#23693f}@media(max-width:560px){dl{grid-template-columns:1fr}.tabs{gap:5px}.tabs button{font-size:15px}}'''
+label{display:flex;gap:10px;padding:7px 0;cursor:pointer}input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:#23693f}.scr th{width:112px}.scr td{width:44%}@media(max-width:560px){.scr{min-width:0}.scr tr,.scr td,.scr th{display:block;width:auto;border:0;padding:3px 12px}.scr tr{border-bottom:1px solid #ebe8e1;padding:7px 0}dl{grid-template-columns:1fr}.tabs{gap:5px}.tabs button{font-size:15px}}'''
 JS = '''const T=[...document.querySelectorAll(".tabs button")],P=[...document.querySelectorAll("[role=tabpanel]")];
 function show(i,s){T.forEach((x,j)=>{x.setAttribute("aria-selected",i==j);P[j].hidden=i!=j});if(s){history.replaceState(null,"","#"+P[i].id.slice(2));scrollTo(0,0)}}
 T.forEach((b,i)=>b.onclick=()=>show(i,1));const h=P.findIndex(p=>"#"+p.id.slice(2)==location.hash);if(h>0)show(h);
@@ -51,6 +51,11 @@ def episode(ch, ep):
         if it.get("alts"): p += "<details><summary>다른 제목 후보</summary>" + "".join(card({"t": f"제목 후보 {k}", "text": t}, ch["lang"]) for k, t in enumerate(it["alts"], 1)) + "</details>"
         if it.get("checks"): p += '<section class="c"><h3>업로드 체크</h3>' + "".join(f'<label><input type="checkbox" data-k="{it["id"]}{k}"><span>{e(x)}</span></label>' for k, x in enumerate(it["checks"])) + "</section>"
         panes += f'<div role="tabpanel" id="p-{e(it["id"])}"{"" if i == 0 else " hidden"}>{p}</div>'
+    if ep.get("script"):  # 대본 탭(선택): 장마다 [목소리, 한국어, 원문] 줄 목록
+        tabs += f'<button type="button" role="tab" aria-selected="false">대본<small>{e(ep.get("script_note", "전문"))}</small></button>'
+        full = "\n\n".join("■ " + x["ja"] + "\n" + "\n".join((f"[{r[0]}] " if r[0] else "") + r[2] for r in x["rows"]) for x in ep["script"])
+        t = "".join(f'<h2>{e(x["t"])}</h2><div class="wrap"><table class="scr">' + "".join(f'<tr><th>{e(r[0])}</th><td>{e(r[1])}</td><td lang="{ch["lang"]}">{e(r[2])}</td></tr>' for r in x["rows"]) + "</table></div>" for x in ep["script"])
+        panes += f'<div role="tabpanel" id="p-T" hidden>{t}<h2>일본어 원문</h2>{card({"t": "대본 전문", "text": full}, ch["lang"])}</div>'
     if ep.get("prod"):  # 제작 정보 탭(선택): 배역, 규칙, 그림체 문구 등
         tabs += '<button type="button" role="tab" aria-selected="false">제작 정보<small>작업용</small></button>'
         panes += '<div role="tabpanel" id="p-P" hidden>' + "".join(card(c, "ko") for c in ep["prod"]) + "</div>"

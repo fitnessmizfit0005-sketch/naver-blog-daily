@@ -51,6 +51,9 @@ def episode(ch, ep):
         if it.get("alts"): p += "<details><summary>다른 제목 후보</summary>" + "".join(card({"t": f"제목 후보 {k}", "text": t}, ch["lang"]) for k, t in enumerate(it["alts"], 1)) + "</details>"
         if it.get("checks"): p += '<section class="c"><h3>업로드 체크</h3>' + "".join(f'<label><input type="checkbox" data-k="{it["id"]}{k}"><span>{e(x)}</span></label>' for k, x in enumerate(it["checks"])) + "</section>"
         panes += f'<div role="tabpanel" id="p-{e(it["id"])}"{"" if i == 0 else " hidden"}>{p}</div>'
+    if ep.get("prod"):  # 제작 정보 탭(선택): 배역, 규칙, 그림체 문구 등
+        tabs += '<button type="button" role="tab" aria-selected="false">제작 정보<small>작업용</small></button>'
+        panes += '<div role="tabpanel" id="p-P" hidden>' + "".join(card(c, "ko") for c in ep["prod"]) + "</div>"
     body = f'<p class="sub" style="margin-top:14px"><a href="./">{e(ch["name"])} 목록</a></p><h1>{ep["no"]}화 {e(ep["title"])}</h1><p class="sub">{e(ep["code"])}</p><div class="tabs" role="tablist">{tabs}</div>{panes}'
     return page(f'{ch["name"]} {ep["no"]}화 업로드 패키지', body, f"<script>const CODE={json.dumps(ep['code'] + '-')};{JS}</script>")
 def index(ch, eps):

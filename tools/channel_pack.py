@@ -1,4 +1,4 @@
-"""유튜브 채널 메뉴(쌈지극장·일본시니어) 페이지를 만든다.
+"""유튜브 채널 메뉴(쌈지극장·야담불패·일본시니어) 페이지를 만든다.
 
 - docs/<채널>/data/channel.json  : 채널 정보, 다음 이야기 후보
 - docs/<채널>/data/<코드>.json    : 한 편의 진행 상태 + 업로드 패키지(롱폼·숏폼)
@@ -10,7 +10,7 @@
 """
 import datetime, html, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CHANNELS = ["ssamzie", "jp-senior"]
+CHANNELS = ["ssamzie", "yadam", "jp-senior"]
 e = lambda s: html.escape(str(s))
 CSS = '''*{box-sizing:border-box}body{margin:0;background:#f5f4f1;color:#222;font:17px/1.65 "Pretendard","Malgun Gothic","Apple SD Gothic Neo","Yu Gothic",sans-serif;word-break:keep-all}
 main{max-width:900px;margin:auto;padding:24px 18px 80px}h1{font-size:25px;line-height:1.35;margin:18px 0 4px}h2{font-size:19px;margin:32px 0 10px}.sub{margin:0 0 6px;color:#5d5a54}

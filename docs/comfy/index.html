@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>컴피 현황</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f1;color:#222;font:17px/1.6 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:24px 18px 80px}h1{font-size:25px;line-height:1.35;margin:18px 0 2px}h2{font-size:19px;margin:32px 0 10px}
+.sub{margin:0 0 18px;color:#5d5a54;font-size:15px}.warn{margin:0 0 16px;padding:12px 16px;border-radius:10px;background:#fff3d6;border:1px solid #e3c678;color:#5c4300}
+.box{background:#fff;border:1px solid #dedbd3;border-radius:10px}.now{padding:22px 20px}.now.on{background:#1f4d38;border-color:#1f4d38;color:#fff}
+.now .st{font-size:15px;opacity:.85;margin:0}.now .who{font-size:28px;line-height:1.3;font-weight:800;margin:2px 0 0}.now .cnt{font-size:20px;font-weight:700;margin:14px 0 8px;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}.bar i{display:block;height:100%;background:#f2c14e;border-radius:99px}.now .eta{margin:12px 0 0;font-size:17px}
+ol,ul{list-style:none;margin:0;padding:0}li{display:flex;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid #ebe8e1}li:last-child{border-bottom:0}
+.no{flex:none;min-width:56px;text-align:center;font-weight:800;background:#eef3ef;color:#1f4d38;border-radius:8px;padding:5px 8px;font-variant-numeric:tabular-nums}.t{flex:1;min-width:0}.t b{display:block}.t small{color:#5d5a54;font-size:15px}
+.r{flex:none;font-size:15px;color:#5d5a54;text-align:right;font-variant-numeric:tabular-nums}.bad{color:#a1361f;font-weight:700}.empty{padding:16px;color:#5d5a54}
+</style><style id="hubnav-css">
+.hubnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.hubnav a{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid #d9d6cf;background:#fff;color:#2a2826;font:600 14px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-decoration:none;white-space:nowrap}
+.hubnav a:hover{border-color:#8f8b82}.hubnav a.on{background:#2a2826;border-color:#2a2826;color:#fff}.hubnav a:focus-visible{outline:2px solid #e8bc00;outline-offset:2px}
+</style></head><body><main><nav class="hubnav" aria-label="사이트 이동"></nav>
+<h1>컴피 현황</h1><p class="sub" id="up">불러오는 중…</p><p class="warn" id="warn" hidden></p>
+<section class="box now" id="now" aria-live="polite"><p class="st">확인 중</p></section>
+<h2>대기 순서</h2><div class="box" id="wait"></div>
+<h2>오늘 끝난 작업</h2><div class="box" id="done"></div>
+</main><script>
+var LOCAL=/*LOCAL*/null;
+var API="https://api.github.com/repos/fitnessmizfit0005-sketch/naver-blog-daily/contents/comfy.json?ref=comfy-status",RAW="https://raw.githubusercontent.com/fitnessmizfit0005-sketch/naver-blog-daily/comfy-status/comfy.json";
+var D=null,$=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hm(t){return new Date(t*1000).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Seoul"})}
+function ago(s){s=Math.max(0,s);return s<60?"방금":s<3600?Math.floor(s/60)+"분 전":s<86400?Math.floor(s/3600)+"시간 전":Math.floor(s/86400)+"일 전"}
+function cnt(d,t){return t?d+" / "+t+"장":d?d+"장":"장수 미정"}
+function draw(){if(!D)return;var now=Date.now()/1000,old=now-D.updated,a=D.active,h="",n=$("now");
+$("up").textContent=ago(old)+" 상태예요 ("+hm(D.updated)+")"+(LOCAL?"":" · 실제보다 몇 분 늦을 수 있어요");
+var w=$("warn");w.hidden=old<(LOCAL?180:2100);w.textContent="한동안 새 소식이 없어요. 사무실 PC가 꺼졌거나 인터넷이 끊겼을 수 있어요.";
+n.className="box now"+(a||D.unticketed?" on":"");
+if(a){h='<p class="st">'+(a.started?"지금 사용 중":"차례가 됐어요. 시작을 기다리는 중")+(a.note?" · "+esc(a.note):"")+'</p><p class="who">'+a.no+"번 "+esc(a.project)+'</p><p class="cnt">'+cnt(a.done,a.total)+"</p>";
+if(a.total)h+='<div class="bar"><i style="width:'+Math.min(100,a.done/a.total*100)+'%"></i></div>';
+if(a.eta&&a.done<a.total)h+='<p class="eta">'+hm(a.eta)+"쯤 끝날 예정</p>"}
+else if(D.unticketed)h='<p class="st">지금 사용 중</p><p class="who">번호표 없이 쓰는 중</p><p class="eta">남은 작업 '+(D.comfy.running+D.comfy.pending)+"개. 끝나면 다음 번호가 시작해요.</p>";
+else h='<p class="st">지금</p><p class="who">비어 있어요</p><p class="eta">'+(D.waiting.length?"곧 다음 번호가 시작해요.":"번호표를 뽑으면 바로 쓸 수 있어요.")+"</p>";
+n.innerHTML=h;
+$("wait").innerHTML=D.waiting.length?"<ol>"+D.waiting.map(function(x){return'<li><span class="no">'+x.no+'번</span><span class="t"><b>'+esc(x.project)+"</b><small>"+(x.total?x.total+"장":"장수 미정")+'</small></span><span class="r">'+(x.eta?hm(x.eta)+"쯤 시작":"시작 시각 미정")+"</span></li>"}).join("")+"</ol>":'<p class="empty" style="margin:0">기다리는 곳이 없어요.</p>';
+$("done").innerHTML=D.done.length?"<ul>"+D.done.map(function(x){return'<li><span class="no">'+x.no+'번</span><span class="t"><b>'+esc(x.project)+"</b><small>"+cnt(x.done,x.total)+(x.result=="완료"?"":' · <span class="bad">'+esc(x.result)+"</span>")+'</small></span><span class="r">'+hm(x.start)+"<br>~ "+hm(x.end)+"</span></li>"}).join("")+"</ul>":'<p class="empty" style="margin:0">아직 없어요.</p>'}
+function take(j){if(!D||j.updated>=D.updated)D=j;draw()}
+function load(){if(document.hidden)return;fetch(API,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(take).catch(function(){return fetch(RAW+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(take).catch(function(){if(!D){$("up").textContent="아직 현황 데이터가 없어요.";$("now").innerHTML='<p class="who">준비 중</p><p class="eta">사무실 PC에서 번호표 프로그램을 켜면 여기에 나와요.</p>'}})})}
+if(LOCAL){D=LOCAL;draw();setTimeout(function(){location.reload()},15000)}else{load();setInterval(load,120000);setInterval(draw,30000);document.addEventListener("visibilitychange",load)}
+</script></body></html>
